@@ -1897,6 +1897,108 @@ const _catA=catPage;catPage=function(){_catA();const s=achStats(),own=ACH.filter
 const _homeA=home;home=function(){achCheck();_homeA()};
 GD.push(["ach","🏅","ของรางวัลความสำเร็จ",`<p>ของชิ้นพิเศษ 9 ชิ้นซื้อด้วยเหรียญไม่ได้ ต้องทำสำเร็จตามเงื่อนไข เช่น จำได้ 50/200/500/1,000 คำ เรียน A1 ครบ สตรีค 7/30 วัน หรือผ่านหอคอยชั้น 100/400 ดูความคืบหน้าได้ที่แท็บ 🐾 สัตว์ ได้แล้วไปสวมที่ร้านค้า และคนอื่นเห็นในหน้าอันดับด้วย</p>`]);
 
+/* ===== CAL-PATCH: เช็คอินรายวันแบบแถบปฏิทิน ===== */
+(()=>{const s=document.createElement("style");s.textContent=`
+.cal{border-color:#3a2c10;background:radial-gradient(circle at 100% 0,rgba(255,176,32,.18),transparent 55%),var(--sf)}
+.cstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 8px}
+.cday{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mu)}
+.cday.t b{color:var(--ac)}
+.cdot{width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#1a1a1a;border:2px solid var(--bd);box-sizing:border-box}
+.cdot.ok{background:linear-gradient(135deg,#ffd45e,#ff9a1f);border-color:#ffe08a;box-shadow:0 2px 10px rgba(255,176,32,.35)}
+.cdot.fz{background:#12263a;border-color:#7fd0ff}
+.cdot.td{border:2px dashed var(--ac);color:var(--ac);font-weight:700;animation:calp 1.8s ease-in-out infinite}
+.cdot.ms{opacity:.35}.cdot.fu{opacity:.22}
+.cdot.stp{animation:calst .7s}
+@keyframes calp{50%{box-shadow:0 0 14px rgba(255,176,32,.7);transform:scale(1.08)}}
+@keyframes calst{0%{transform:scale(2.4) rotate(-25deg);opacity:0}60%{transform:scale(.9) rotate(6deg);opacity:1}100%{transform:scale(1)}}
+.cmon{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cmon i{aspect-ratio:1;border-radius:8px;background:#1a1a1a;font-style:normal;font-size:11px;display:grid;place-items:center;color:var(--mu)}
+.cmon i.ok{background:#b07f10;color:#fff;font-weight:700}.cmon i.fz{background:#1d3a55;color:#bfe8ff}
+.cmon i.td{outline:2px solid var(--ac)}.cmon i.h{background:none;font-size:10px}.cmon i.e{background:none}
+.cms{display:flex;gap:6px;margin-top:10px}
+.cms span{flex:1;text-align:center;font-size:12px;border:1px solid var(--bd);border-radius:10px;padding:4px 0;color:var(--mu)}
+.cms span.on{border-color:var(--ac);color:var(--ac);background:#1f1705}
+.cdot.bf{cursor:pointer;opacity:.75;border-style:dashed;border-color:var(--ac);padding:0;color:var(--ac);font-size:13px;font-weight:700}
+.cdot.bf:active{transform:scale(.92)}
+.cdot.bb{position:relative}
+.cdot.bb::after{content:"🪙";position:absolute;right:-5px;bottom:-5px;font-size:11px}
+.cmon i.bf{cursor:pointer;outline:1px dashed var(--ac);color:var(--ac)}
+.cmon i.bb{background:#8a6410;color:#fff}
+.bfh{margin-top:6px;font-size:12px;color:var(--ac)}`;document.head.appendChild(s)})();
+
+const CWD=["จ","อ","พ","พฤ","ศ","ส","อา"],
+ CMN=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+let CALM=false,CALN=0;
+
+/* เก็บประวัติ: S.cal[วัน]=1 เล่นแล้ว · 2 ใช้โล่ · 3 ซื้อย้อนหลัง */
+function calInit(){if(S.cal)return;S.cal={};const n=S.st.streak||0,l=S.st.last||0;if(l>0&&n>0)for(let i=0;i<n;i++)S.cal[l-i]=1;save()}
+function calSet(d,v){calInit();S.cal[d]=v;const T=day();for(const k in S.cal)if(+k<T-400)delete S.cal[k];save()}
+
+/* จบรอบแรกของวัน = เช็คอิน */
+const _finC=fin;
+fin=function(){const T=day(),b=S.st.last;_finC();if(S.st.last===T&&b!==T){calSet(T,1);CALN=T}};
+
+/* โล่สตรีคถูกใช้ = ทำเครื่องหมายวันที่โล่ช่วยไว้ */
+const _stC=stCheck;
+stCheck=function(){const T=day(),L=S.st.last,run=S.stc!==T;_stC();
+ if(run&&L>0&&L<T-1&&S.st.last===T-1)for(let d=L+1;d<T;d++)calSet(d,2)};
+
+/* ===== BACKFILL: ใช้เหรียญเช็คอินย้อนหลัง ===== */
+const BF_WIN=7,BF_BASE=60,BF_STEP=30;
+const bfPrice=d=>BF_BASE+BF_STEP*(day()-d-1);
+function bfOk(d){calInit();const T=day();if(!(d<T&&d>=T-BF_WIN)||S.cal[d])return false;
+ const ks=Object.keys(S.cal).map(Number);return ks.length>0&&d>=Math.min(...ks)}
+
+function calBf(d){if(!bfOk(d))return;const p=bfPrice(d),T=day(),dt=new Date(d*864e5);
+ if(M.coins<p){alert("เหรียญไม่พอ ต้องใช้ 🪙 "+p+" (มี "+M.coins+")");return}
+ if(!confirm("เช็คอินย้อนหลังวันที่ "+dt.getUTCDate()+" "+CMN[dt.getUTCMonth()]+"\nใช้ 🪙 "+p+" ?"))return;
+ M.coins-=p;calSet(d,3);
+ const e=S.cal[T]?T:(S.cal[T-1]?T-1:0);
+ if(e){let n=0;for(let x=e;S.cal[x];x--)n++;
+  const cur=S.st.last===e?(S.st.streak||0):0;
+  if(n>cur)S.st.streak=n;
+  S.st.last=Math.max(S.st.last||0,e);
+  S.st.best=Math.max(S.st.best||0,S.st.streak);
+  if(S.cb&&S.st.last>=T-1)delete S.cb}
+ save();sync();sinfo();home()}
+
+function calHtml(){calInit();const T=day(),cal=S.cal,e=SPC[K.sp||"cat"].e,fz=S.fz||0;
+ if(S.st.last===T&&!cal[T])cal[T]=1;
+ const eff=(S.st.last===T||S.st.last===T-1)?(S.st.streak||0):0,done=cal[T]===1||cal[T]===3,mon=T-((T+3)%7);
+ const dn=d=>new Date(d*864e5).getUTCDate(),good=v=>v===1||v===3;
+ const cell=d=>{const v=cal[d],bf=bfOk(d);let c="fu",t="";
+  if(good(v)){c="ok"+(v===3?" bb":"");t=e}else if(v===2){c="fz";t="🧊"}
+  else if(d===T){c="td";t="?"}
+  else if(d<T){c="ms";t="·";if(bf){c="ms bf";t="↺"}}
+  if(c.startsWith("ok")&&d===T&&CALN===T){c+=" stp";CALN=0}
+  const el=bf?`<button class="cdot ${c}" onclick="calBf(${d})" title="🪙 ${bfPrice(d)}">${t}</button>`:`<div class="cdot ${c}">${t}</div>`;
+  return `<div class="cday${d===T?" t":""}"><span>${CWD[d-mon]}</span>${el}<b>${dn(d)}</b></div>`};
+ const strip=[0,1,2,3,4,5,6].map(i=>cell(mon+i)).join("");
+ const now=new Date(T*864e5),y=now.getUTCFullYear(),m=now.getUTCMonth(),first=Date.UTC(y,m,1)/864e5,dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ let cnt=0;for(let i=0;i<dim;i++)if(good(cal[first+i]))cnt++;
+ let grid="";if(CALM){grid=`<div class="cmon">`+CWD.map(w=>`<i class="h">${w}</i>`).join("")+'<i class="e"></i>'.repeat((first+3)%7);
+  for(let i=0;i<dim;i++){const d=first+i,v=cal[d],bf=bfOk(d);
+   grid+=`<i class="${good(v)?"ok":v===2?"fz":""}${v===3?" bb":""}${bf?" bf":""}${d===T?" td":""}"${bf?` onclick="calBf(${d})"`:""}>${good(v)?e:v===2?"🧊":bf?"↺":i+1}</i>`}grid+="</div>"}
+ const sc=S.sc||{},ms=[7,14,30,60].map(k=>`<span class="${eff>=k?"on":""}">${sc[k]?"✅":eff>=k?"🎁":"🔒"} ${k}</span>`).join(""),nx=[7,14,30,60].find(k=>k>eff);
+ const miss=[];for(let d=T-BF_WIN;d<T;d++)if(bfOk(d))miss.push(bfPrice(d));
+ const hint=miss.length?`<div class="bfh">↺ พลาดไป ${miss.length} วัน · แตะวันที่จาง ๆ เพื่อใช้เหรียญเช็คอินย้อนหลัง (🪙 ${Math.min(...miss)}–${Math.max(...miss)})</div>`:"";
+ return `<div class="cd cal" id="calc" style="margin-top:12px"><div class="row"><b>📅 เช็คอินรายวัน</b><span class="chips"><span class="chip">🔥 ${eff}</span><span class="chip">🧊 ${fz}/${FZ_MAX}</span></span></div>
+ <div class="cstrip">${strip}</div>
+ <div class="mu">${done?"วันนี้เช็คอินแล้ว ✨ เดือนนี้มา "+cnt+" วัน":"จบรอบวันนี้เพื่อประทับแสตมป์ · รับ 🪙 +"+Math.min(50,10+((S.st.last===T-1?eff:0)+1)*2)}${nx?" · อีก "+(nx-eff)+" วันถึงหีบ "+nx+" วัน":""}</div>${hint}
+ <div class="cms">${ms}</div>${grid}
+ <div class="row" style="margin-top:8px;justify-content:flex-start"><button class="ghost" onclick="calTg()">${CALM?"ซ่อนปฏิทิน ▴":"ดูทั้งเดือน ▾"}</button>${!done?`<button class="ghost on" onclick="start(0)">▶ เริ่มภารกิจ</button>`:""}${fz<FZ_MAX?`<button class="ghost" ${M.coins>=FZ_PRICE?"":"disabled"} onclick="buyFz()">🧊 ซื้อโล่ 🪙 ${FZ_PRICE}</button>`:""}</div>
+ ${CALM?`<div class="mu" style="margin-top:6px;font-size:12px">${CMN[m]} ${y+543}</div>`:""}</div>`}
+function calTg(){CALM=!CALM;const el=document.getElementById("calc");if(el)el.outerHTML=calHtml()}
+
+/* แทนที่การ์ดสตรีคเดิมที่หน้าสวน */
+const _gardenC=garden;
+garden=function(){_gardenC();if(GT!==0)return;
+ const old=[...app.querySelectorAll(".cd")].find(c=>c.textContent.includes("โล่สตรีคจะถูกใช้อัตโนมัติ"));
+ if(old)old.outerHTML=calHtml();else{const c=app.querySelector(".cta");if(c)c.insertAdjacentHTML("afterend",calHtml())}};
+
+GD.push(["cal","📅","เช็คอินรายวัน",`<ul><li>จบรอบภารกิจแรกของวัน = ประทับแสตมป์ลงปฏิทิน</li><li>แถบ 7 วันนับจากวันจันทร์ กด “ดูทั้งเดือน” เพื่อดูย้อนหลัง</li><li>🧊 = วันที่โล่สตรีคช่วยไว้ สตรีคจึงไม่ขาด</li><li>หีบสตรีค 7/14/30/60 วัน เปิดได้ที่แท็บ 🎁 ภารกิจ</li></ul>`]);
+GD.push(["bf","↺","เช็คอินย้อนหลังด้วยเหรียญ",`<ul><li>วันที่พลาดในช่วง 7 วันล่าสุดจะเป็นวงประ ↺ แตะเพื่อซื้อแสตมป์ย้อนหลัง</li><li>ราคา 🪙 60 สำหรับเมื่อวาน และเพิ่มขึ้น 30 ต่อวัน</li><li>ถ้าซื้อแล้ววันต่อเนื่องกัน สตรีคจะต่อกลับมาให้</li><li>ซื้อย้อนหลังไม่ได้โบนัสเหรียญรายวัน มีผลแค่ต่อสตรีค</li></ul>`]);
+
 /* ===== START GAME: ต้องอยู่ท้ายไฟล์เสมอ (หลังประกาศสัตว์/ไอเทม/แพตช์ทั้งหมด) ===== */
 bind();evo();if(!S.rc){S.rc=genRc();save()}document.body.classList.toggle("nofx",S.cfg.fx===false);requestAnimationFrame(loop);home();
 if(!S.ob){if(Object.keys(S.c).length)S.ob=1;else setTimeout(onboard,400)}
