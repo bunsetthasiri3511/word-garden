@@ -1,4 +1,3 @@
-
 const LV=["","A1","A2","B1","B2"],INT=[0,1,3,7,14,30,60],ST=["ยังไม่เรียน","เมล็ด","ต้นอ่อน","โตขึ้น","แข็งแรง","ออกดอก","ฝังแน่น"];
 const $=s=>document.querySelector(/^[a-z]+$/i.test(s)?"#"+s:s),app=$("#app");
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -739,7 +738,7 @@ const qlist=()=>{const d=day(),pk=(a,o)=>a[(d*3+o)%a.length];return[pk(QE,0),pk(
 function qadd(k,v,mx){const q=Q();q.p[k]=mx?Math.max(q.p[k]||0,v):(q.p[k]||0)+v}
 function qready(){const q=Q();return qlist().some((L,j)=>!q.c[j]&&(q.p[L.k]||0)>=L.n)}
 function qhtml(){const q=Q();return "<h2>ภารกิจประจำวัน 🎁</h2>"+qlist().map((L,j)=>{const p=Math.min(L.n,q.p[L.k]||0),done=p>=L.n;return `<div class="cd"><div class="row"><b>${L.t}</b><span class="mu">${p} / ${L.n}</span></div><div class="bar" style="margin:8px 0"><i style="width:${p/L.n*100}%;background:${done?"var(--ok)":"var(--ac)"}"></i></div>${q.c[j]?`<span class="mu">✓ รับรางวัลแล้ว</span>`:done?`<button class="go" style="margin:4px 0 0;padding:10px" onclick="claim(${j})">🎁 เปิดหีบ</button>`:`<span class="mu">ทำให้ครบเพื่อรับหีบรางวัล</span>`}</div>`}).join("")}
-function claim(j){const q=Q(),L=qlist()[j];if(q.c[j]||(q.p[L.k]||0)<L.n)return;q.c[j]=1;let msg;const un=ITEMS.map((it,i)=>i).filter(i=>!M.own[i]);
+function claim(j){const q=Q(),L=qlist()[j];if(q.c[j]||(q.p[L.k]||0)<L.n)return;q.c[j]=1;let msg;const un=ITEMS.map((it,i)=>i).filter(i=>!M.own[i]&&!ACHI[i]);
  if(Math.random()<.35&&un.length){const w=un.map(i=>[i,[0,50,30,15,5][ITEMS[i][2]]]),tot=w.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot,pk=w[0][0];for(const a of w){r-=a[1];if(r<=0){pk=a[0];break}}M.own[pk]=1;msg=`ได้ไอเทม <b style="color:${RC[ITEMS[pk][2]]}">${ITEMS[pk][0]}</b> (${RT[ITEMS[pk][2]]})!<br><span class="mu">ไปลองใส่ที่ร้านได้เลย</span>`}
  else{const c=20+(Math.random()*41|0);M.coins+=c;msg=`ได้เหรียญ 🪙 ${c}`}
  save();chestFx(msg)}
@@ -827,11 +826,11 @@ const fitW=(d,w)=>{const t=tagOf(d);return t&&/^[a-z]+$/i.test(w)?inf(w.toLowerC
 const fitL=(d,l)=>l.map(w=>fitW(d,w));
 const HT={ing:"-ing",ed:"-ed / อดีต",s:"-s / -es",er:"-er",est:"-est",ly:"-ly"};
 const fmHint=d=>{const t=tagOf(d);return t?`<span class="mu" style="font-size:13px"> (เติมรูป ${HT[t]})</span>`:""};
-function sub(){if(G.ans)return;const i=$("#inp"),v=nrm(i.value);if(!v)return;i.disabled=true;const d0=D[G.cur.id],nm=o=>o.w.split(/[,\/]/).map(nrm);const gr=grade(d0,v);let ok=gr>0;G.alt="";G.fm=G.m==="clozeT"&&d0.a>=0?surf(d0):d0.w;if(!ok&&G.m==="spell"){const o=D.find(o=>o.t===d0.t&&o.w!==d0.w&&nm(o).includes(v));if(o){ok=true;G.alt=o.w}}res(ok,gr==1)}
+function sub(){if(G.ans)return;const i=$("#inp"),v=nrm(i.value);if(!v)return;i.disabled=true;const d0=D[G.cur.id],nm=o=>o.w.split(/[,\/]/).map(nrm);const g0=grade(d0,v),gr=(g0==1&&G.m!=="clozeT")?0:g0;let ok=gr>0;G.alt="";G.fm=G.m==="clozeT"&&d0.a>=0?surf(d0):d0.w;if(!ok&&G.m==="spell"){const o=D.find(o=>o.t===d0.t&&o.w!==d0.w&&nm(o).includes(v));if(o){ok=true;G.alt=o.w}}res(ok,gr==1)}
 function res(ok,hf){const xp0=G.xp,id=G.cur.id,d=D[id],T=day(),first=G.cur.nw&&!S.c[id],c=S.c[id]||[0,0,0];G.ans=true;G.tot++;
  if(G.free){if(ok)G.ok++;else if(!G.freeMiss.includes(id))G.freeMiss.push(id)}
  else if(G.cur.bn||G.cur.rv||G.cur.lr){if(ok){G.ok++;G.xp+=Math.round((G.cur.rv?8:5)*MUL()*CM()*(hf?.5:1))}else if(G.cur.lr&&(G.cur.t||0)<2){G.q.splice(Math.min(G.q.length,3),0,{id,lr:G.cur.lr,t:(G.cur.t||0)+1})}}else{S.st.ta=(S.st.ta||0)+1;if(ok)S.st.tc=(S.st.tc||0)+1;if(/cloze|spell|listenT/.test(G.m))G.hd++;
- if(ok){const hm=(G.hn?.5:1)*(hf?.5:1)*([0,1,1.15,1.3,1.5][d.l]||1),cc=Math.max(1,Math.round((first?3:1)*MUL()*CM()*hm));M.coins+=cc;G.co+=cc;G.ok++;G.xp+=Math.round((first?15:10)*MUL()*CM()*hm);qadd("ok",1);if(!first)qadd("rv",1);if(/spell|clozeT|listenT/.test(G.m))qadd("hd",1);if(hf){c[0]=Math.max(1,c[0]);c[1]=T+1}else if(G.miss[id]){c[0]=Math.max(1,c[0]);c[1]=T+1}else{c[0]=Math.min(6,c[0]+1);c[1]=T+INT[c[0]]}}
+ if(ok){const hm=(G.hn?.5:1)*(hf?.5:1)*([0,1,1.15,1.3,1.5][d.l]||1),cc=Math.max(1,Math.round((first?3:1)*MUL()*CM()*hm));M.coins+=cc;G.co+=cc;G.ok++;G.xp+=Math.round((first?15:10)*MUL()*CM()*hm);qadd("ok",1);if(!first)qadd("rv",1);if(/spell|clozeT|listenT/.test(G.m))qadd("hd",1);if(hf){c[0]=Math.max(1,c[0]);c[1]=T+INT[c[0]]}else if(G.miss[id]){c[0]=Math.max(1,c[0]);c[1]=T+1}else{c[0]=Math.min(6,c[0]+1);c[1]=T+INT[c[0]]}}
  else{c[0]=G.miss[id]?c[0]:Math.max(1,c[0]-2);c[1]=T;c[2]++;G.miss[id]=(G.miss[id]||0)+1;if(G.miss[id]<=2)G.q.splice(Math.min(G.q.length,3),0,{id})}
  if(first){G.nw++;td().nw++;qadd("nw",1)}if(G.cur.nw){G.q.splice(Math.min(G.q.length,4),0,{id,lr:1});G.q.splice(Math.min(G.q.length,10),0,{id,lr:2})}S.c[id]=c;save()}
  G.combo=ok?(G.combo||0)+1:0;if(!G.free){qadd("cb",G.combo,1);save();fxr(ok,G.xp-xp0,G.combo)}else{sfx(ok,false)}say(d.w);LA=performance.now();if(ok)T0=LA;const g=$("#fb");g.innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${hf?"ถูกคำ แต่รูปคำไม่ตรงประโยค · ที่ถูกคือ "+E(G.fm||d.w)+" (ได้ครึ่งคะแนน)":ok?"ถูกต้อง":"คำตอบ: "+E(d.w)}</b> · ${E(d.t)} <button class="sp" style="font-size:16px" onclick="say(D[${id}].w)">🔊</button>${sibHtml(d)}<br>${hl(d)}<br><span class="mu">${E(d.y)}</span></div>${flg(id)}${ok&&!(S.mn&&S.mn[id])?"":`<div id="mnb">${mnHtml(id)}</div>`}<button class="go" id="go" onclick="nxt()">ต่อไป</button>`;
@@ -910,7 +909,7 @@ function bsPick(i){const g=MG;if(!g||g.m!=="bs"||g.lock)return;g.lock=1;const ok
  setTimeout(()=>{if(MG!==g)return;!g.q.length?bsEnd(1):g.me<=0?bsEnd(0):bsQ()},ok?600:1100)}
 function bsEnd(win){const g=MG;let p={c:0,first:1},xp=win?60:10,msg="";
  if(win){qadd("bw",1);p=mgPay("bsw",50,xp,"e",1);
-  if(p.first){const un=ITEMS.map((_,i)=>i).filter(i=>!M.own[i]&&ITEMS[i][2]>=2&&ITEMS[i][2]<=3);
+  if(p.first){const un=ITEMS.map((_,i)=>i).filter(i=>!M.own[i]&&!ACHI[i]&&ITEMS[i][2]>=2&&ITEMS[i][2]<=3);
    if(un.length&&Math.random()<.6){const pk=un[Math.random()*un.length|0];M.own[pk]=1;msg=`<div style="margin-top:8px">🎁 บอสทิ้งไอเทม <b style="color:${RC[ITEMS[pk][2]]}">${ITEMS[pk][0]}</b> (${RT[ITEMS[pk][2]]})</div>`;save()}}}
  else{addXp(xp);save()}
  mgRes(win?"🏆 ชนะบอส!":"💀 แพ้บอส",`<div style="font-size:54px;margin:6px 0">${win?"🏆":"💀"}</div><div class="mu">${win?"คำที่เคยพลาดอ่อนแอลงแล้ว":"ลองใหม่ได้เลย บอสยังอยู่"}</div>${msg}`,[...new Set(g.miss)],p,xp,1);MG=null}
@@ -1142,7 +1141,7 @@ function qhtml(){const q=Q(),w=WQ(),L=qlist(),TG=["ง่าย","ง่าย",
  +`<div class="cd" style="border-color:${all&&!q.c.b?"var(--ac)":"var(--bd)"}"><div class="row"><b>🏆 หีบใหญ่ · ครบทั้ง ${L.length} ภารกิจ</b><span class="mu">${n} / ${L.length}</span></div><div class="mu">🪙 100 + ไอเทมหายาก/มหากาพย์</div>${q.c.b?`<span class="mu">✓ รับแล้ว</span>`:all?`<button class="go" style="margin:6px 0 0;padding:10px" onclick="claimB()">🏆 เปิดหีบใหญ่</button>`:""}</div>`
  +`<h2>ภารกิจรายสัปดาห์ 📅 <span class="mu" style="font-weight:400">รีเซ็ตทุกวันจันทร์</span></h2>`+WL.map((l,j)=>qcard(l.t,l.n,w.p[l.k]||0,w.c[j],"wclaim("+j+")")).join("")
  +`<h2>🔥 หีบสตรีค</h2>`+sm.map(m=>qcard(`ต่อเนื่อง ${m} วัน`,m,st,sc[m],"sclaim("+m+")")).join("")}
-function rareDrop(a,b){const un=ITEMS.map((_,i)=>i).filter(i=>!M.own[i]&&ITEMS[i][2]>=a&&ITEMS[i][2]<=b);return un.length?un[Math.random()*un.length|0]:-1}
+function rareDrop(a,b){const un=ITEMS.map((_,i)=>i).filter(i=>!M.own[i]&&!ACHI[i]&&ITEMS[i][2]>=a&&ITEMS[i][2]<=b);return un.length?un[Math.random()*un.length|0]:-1}
 const itMsg=pk=>`<br>ได้ไอเทม <b style="color:${RC[ITEMS[pk][2]]}">${E(ITEMS[pk][0])}</b> (${RT[ITEMS[pk][2]]})`;
 function claimB(){const q=Q();if(q.c.b||!qlist().every((_,j)=>q.c[j]))return;q.c.b=1;const pk=rareDrop(2,4);let msg="🎉 ครบทุกภารกิจ!<br>🪙 +100";M.coins+=100;if(pk>=0){M.own[pk]=1;msg+=itMsg(pk)}else{M.coins+=100;msg="🎉 ครบทุกภารกิจ!<br>🪙 +200"}save();sync();chestFx(msg)}
 function wclaim(j){const w=WQ(),l=WL[j];if(!l||w.c[j]||(w.p[l.k]||0)<l.n)return;w.c[j]=1;const pk=rareDrop(2,3);M.coins+=50;let msg="ภารกิจรายสัปดาห์สำเร็จ!<br>🪙 +50";if(pk>=0){M.own[pk]=1;msg+=itMsg(pk)}else{M.coins+=50;msg="ภารกิจรายสัปดาห์สำเร็จ!<br>🪙 +100"}save();sync();chestFx(msg)}
@@ -1213,7 +1212,7 @@ function twQ2(){const g=MG;if(!g||g.m!=="tw")return;const id=g.q[0],d=D[id],m=g.
 function twAns(i){const g=MG;if(!g||g.m!=="tw"||g.lock)return;const ok=g.o[i]===g.k;
  document.querySelectorAll(".o").forEach((b,j)=>{b.disabled=true;if(g.o[j]===g.k)b.classList.add("ok");else if(j===i)b.classList.add("no")});twRes(ok)}
 function twSub(){const g=MG;if(!g||g.m!=="tw"||g.lock)return;const i=$("#inp"),v=nrm(i.value);if(!v)return;i.disabled=true;
- const d=D[g.id],nm=o=>o.w.split(/[,\/]/).map(nrm),gr=grade(d,v);let ok=gr>0;
+ const d=D[g.id],nm=o=>o.w.split(/[,\/]/).map(nrm),gr=grade(d,v)==2?2:0;let ok=gr>0;
  if(!ok&&D.some(o=>o.t===d.t&&o.w!==d.w&&nm(o).includes(v)))ok=true;twRes(ok,gr==1)}
 function twRes(ok,hf){const g=MG;if(!g||g.lock)return;g.lock=1;const id=g.id,d=D[id],c=S.c[id],T=day(),b=twB(),old=document.querySelector("#go");if(old)old.remove();
  if(c){if(hf){c[1]=Math.min(c[1],T+1)}else if(ok){c[0]=Math.min(6,c[0]+1);c[1]=T+INT[c[0]]}else{c[0]=g.bad.includes(id)?c[0]:Math.max(1,c[0]-2);c[1]=T;c[2]=(c[2]||0)+1}}
@@ -1821,6 +1820,83 @@ function xtree(t,f,st){
 {const _sp1=shopPage;shopPage=function(){if((K.sp||"cat")==="xtree"&&/^[hnwfgtc]$/.test(SH)){app.innerHTML=shTop("ต้นคริสต์มาส (ตัวสำเร็จรูป)")+`<div class="mu">ต้นคริสต์มาสแต่งตัวเต็มยศอยู่แล้ว ไม่รองรับของสวมใส่ ใช้ได้เฉพาะสกินและพื้นหลัง</div>`;return}_sp1()}}
 
 {const _cs1=costumeShop;costumeShop=function(){if((K.sp||"cat")==="xtree"){app.innerHTML=shTop("ชุดแฟนซี")+`<div class="mu">ต้นคริสต์มาสแต่งตัวเต็มยศอยู่แล้ว ใช้ได้เฉพาะสกินและพื้นหลัง</div>`;return}_cs1()}}
+/* ===== STREAK-PATCH: จำกัดคำทบทวนต่อวัน · กระจายคำค้าง · โล่สตรีค · โบนัสสตรีค · ต้อนรับกลับ =====
+   วางบล็อกนี้ "ก่อน" บรรทัด /* ===== START GAME ... ท้ายไฟล์ app.js */
+
+const RCAP=()=>S.cfg.rc||20;            // คำทบทวนสูงสุดต่อวัน (ตั้งได้ในหน้าตั้งค่า)
+const FZ_MAX=2,FZ_PRICE=150;            // โล่สตรีคเก็บได้สูงสุด 2 อัน ราคา 150 เหรียญ
+
+function stNote(h){const d=document.createElement("div");d.className="cd";
+ d.style.cssText="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:11;max-width:520px;margin:0 auto;border-color:var(--ac)";
+ d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+
+/* 1) กระจายคำค้าง: วันละไม่เกิน RCAP คำ คำที่อ่อนที่สุดมาก่อน ที่เหลือเลื่อนไปวันถัด ๆ ไป */
+function rebalance(){const T=day();if(S.rb===T)return;S.rb=T;
+ const due=Object.keys(S.c).map(Number).filter(i=>S.c[i][1]<=T),cap=RCAP();S.bl=Math.max(0,due.length-cap);
+ if(due.length>cap){due.sort((a,b)=>(S.c[a][0]-S.c[b][0])||(S.c[a][1]-S.c[b][1]));
+  due.forEach((id,i)=>{S.c[id][1]=T+Math.floor(i/cap)});
+  if(S.bl>cap*2){const t=td();t.nw=Math.max(t.nw,Math.ceil(S.cfg.nw/2))}} // ค้างเยอะ: ลดคำใหม่วันนี้ลงครึ่งหนึ่ง
+ save()}
+
+/* 2) ตรวจวันที่หายไป: มีโล่พอ = ใช้โล่รักษาสตรีค, ไม่พอ = โหมดต้อนรับกลับ */
+function stCheck(){const T=day(),st=S.st;if(S.stc===T)return;S.stc=T;S.fz=S.fz||0;
+ const gap=st.last>0?T-st.last-1:0;if(gap<=0)return save();
+ if(st.streak>0&&gap<=S.fz){S.fz-=gap;st.last=T-1;save();
+  return setTimeout(()=>stNote(`🧊 ใช้โล่สตรีค ${gap} อัน · สตรีค 🔥 ${st.streak} วันยังอยู่ครบ`),600)}
+ S.cb={d:T,gap};save()}
+
+function buyFz(){if((S.fz||0)>=FZ_MAX||M.coins<FZ_PRICE)return;M.coins-=FZ_PRICE;S.fz=(S.fz||0)+1;save();sync();sinfo();home()}
+
+/* 3) จบรอบแรกของวัน: โบนัสตามสตรีค + โล่ฟรีทุก 7 วัน + โบนัสต้อนรับกลับ */
+const _finS=fin;
+fin=function(){const g=G,T=day(),before=S.st.last;_finS();
+ if(!g||g.free||S.st.last!==T||before===T)return;
+ const s=S.st.streak,bonus=Math.min(50,10+s*2);let h=`🔥 โบนัสสตรีควันที่ ${s} · 🪙 +${bonus}`;M.coins+=bonus;
+ if(s%7===0&&(S.fz||0)<FZ_MAX){S.fz=(S.fz||0)+1;h+=`<br>🧊 ได้โล่สตรีคฟรี 1 อัน (มี ${S.fz}/${FZ_MAX})`}
+ if(S.cb){M.coins+=40;addXp(40);h+=`<br>👋 โบนัสต้อนรับกลับ 🪙 +40 · ⭐ +40`;delete S.cb}
+ save();sync();sinfo();const q=app.querySelector(".q");if(q)q.insertAdjacentHTML("afterend",`<div class="fb ok">${h}</div>`)};
+
+/* 4) หน้าสวน: การ์ดสตรีค การ์ดต้อนรับกลับ และตัวเลือกจำนวนทบทวนในตั้งค่า */
+const _gardenS=garden;
+garden=function(){stCheck();rebalance();_gardenS();
+ if(GT===0){const s=S.st.streak||0,fz=S.fz||0,nx=[7,14,30,60].find(m=>m>s),done=S.st.last===day();
+  let h=`<div class="cd" style="margin-top:12px"><div class="row"><b>🔥 สตรีค ${s} วัน</b><span class="mu">🧊 โล่ ${fz}/${FZ_MAX}</span></div>`
+   +`<div class="mu">${done?"✓ วันนี้รับโบนัสสตรีคแล้ว":"จบรอบวันนี้รับ 🪙 +"+Math.min(50,10+(S.st.last===day()-1?s+1:1)*2)}`
+   +`${nx?` · อีก ${nx-s} วันถึงหีบ ${nx} วัน`:""}</div><div class="mu" style="font-size:13px">โล่สตรีคจะถูกใช้อัตโนมัติเมื่อลืมเล่น ได้ฟรีทุกสตรีคครบ 7 วัน</div>`
+   +(fz<FZ_MAX?`<button class="ghost" ${M.coins>=FZ_PRICE?"":"disabled"} onclick="buyFz()">🧊 ซื้อโล่ 🪙 ${FZ_PRICE}</button>`:"")+`</div>`;
+  if(S.bl>0)h+=`<div class="mu" style="margin-top:6px">📦 มีคำค้างอีก ${S.bl} คำ ระบบกระจายไปวันถัด ๆ ไปให้แล้ว วันละไม่เกิน ${RCAP()} คำ</div>`;
+  const c=app.querySelector(".cta");if(c)c.insertAdjacentHTML("afterend",h);
+  if(S.cb){const w=app.querySelector(".hero");if(w)w.insertAdjacentHTML("beforebegin",`<div class="cd" style="border-color:var(--ok)"><b>👋 ยินดีต้อนรับกลับ!</b><div class="mu">หายไป ${S.cb.gap} วัน ไม่เป็นไร วันนี้ทบทวนแค่ ${RCAP()} คำพอ จบรอบรับโบนัสต้อนรับกลับ 🪙 40 · ⭐ 40</div></div>`)}}
+ if(GT===4){const c=app.querySelector(".cd");if(c)c.insertAdjacentHTML("beforeend",`<div class="row" style="margin-top:8px"><span>คำทบทวนสูงสุดต่อวัน</span><select onchange="S.cfg.rc=+this.value;S.rb=0;save();home()">${[10,20,30,50].map(v=>`<option ${RCAP()===v?"selected":""}>${v}</option>`).join("")}</select></div>`)}};
+
+GD.push(["streak2","🧊","สตรีค โล่ และคำค้าง",`<ul><li>ทบทวนวันละไม่เกิน 20 คำ (ปรับได้ในตั้งค่า) คำที่ค้างจะกระจายไปวันถัด ๆ ไป คำที่อ่อนที่สุดมาก่อน</li><li>จบรอบแรกของวันได้ 🪙 โบนัสตามสตรีค (10 + 2 ต่อวัน สูงสุด 50)</li><li>🧊 โล่สตรีค ได้ฟรีทุกสตรีคครบ 7 วัน หรือซื้อ 🪙 150 เก็บได้ 2 อัน ใช้อัตโนมัติเมื่อลืมเล่น</li><li>หายไปหลายวัน กลับมาจบรอบได้โบนัสต้อนรับกลับ</li></ul>`]);
+
+/* ===== ACH-PATCH: ของรางวัลตามความสำเร็จ (ซื้อไม่ได้ ต้องเรียนถึงจะได้) ===== */
+const ACH=[
+ ["m50","Scholar Crown","h","crown","#3a6ad0","#ffd76a","จำได้ 50 คำ",s=>[s.m,50]],
+ ["m200","Wisdom Halo","h","halo","#7fd0ff","#ffffff","จำได้ 200 คำ",s=>[s.m,200]],
+ ["m500","Word Master Crown","h","star","#ffd76a","#ff5aa0","จำได้ 500 คำ",s=>[s.m,500]],
+ ["m1000","Legend Wings","g","phoenix","#ffd23a","#7fd0ff","จำได้ 1,000 คำ",s=>[s.m,1000]],
+ ["a1","A1 Champion Medal","n","medal","#6fbf6a","#ffffff","เรียนคำระดับ A1 ครบทุกคำ",s=>[s.a1,s.a1t]],
+ ["s7","Week Flame Tail","t","flame","#ff9a2b","#ffd23a","สตรีคสูงสุด 7 วัน",s=>[s.best,7]],
+ ["s30","Streak Cape","n","capes","#ff5a1a","#ffd76a","สตรีคสูงสุด 30 วัน",s=>[s.best,30]],
+ ["t100","Tower Trident","w","trident","#ffd76a","#ffffff","ผ่านหอคอยชั้น 100",s=>[s.tw,100]],
+ ["t400","Summit Orbs","f","orbs","#ffd76a","#c26bff","พิชิตหอคอยครบ 400 ชั้น",s=>[s.tw,400]]];
+const ACHI={};ACH.forEach(a=>{ACHI[ITEMS.length]=a;a.i=ITEMS.length;ITEMS.push([a[1],a[2],4,0,a[3],a[4],a[5]])});
+function achStats(){let m=0,a1=0,a1t=0;for(const k in S.c)if(S.c[k][0]>=4)m++;D.forEach((d,i)=>{if(d.l===1){a1t++;if(S.c[i])a1++}});
+ S.st.best=Math.max(S.st.best||0,S.st.streak||0);return{m,a1,a1t,best:S.st.best,tw:TW().b}}
+function achCheck(){if(!M)return;S.ach=S.ach||{};const s=achStats(),got=[];
+ ACH.forEach(a=>{const[v,n]=a[7](s);if(!S.ach[a[0]]&&v>=n){S.ach[a[0]]=1;M.own[a.i]=1;got.push(a)}});
+ if(got.length){save();setTimeout(()=>stNote(`🏅 ปลดล็อกของรางวัล!<br>${got.map(a=>`<b style="color:${RC[4]}">${E(a[1])}</b> · ${a[6]}`).join("<br>")}<br><span class="mu">ไปสวมได้ที่ร้านค้า</span>`),500)}}
+const _buyA=buy;buy=function(i){if(ACHI[i]&&!M.own[i])return;_buyA(i)};
+const _shopA=shopPage;shopPage=function(){_shopA();
+ for(const i in ACHI)if(!M.own[i]){const b=app.querySelector(`button[onclick="buy(${i})"]`);if(b){b.disabled=true;b.textContent="🔒 "+ACHI[i][6]}}};
+const _catA=catPage;catPage=function(){_catA();const s=achStats(),own=ACH.filter(a=>M.own[a.i]).length;
+ app.insertAdjacentHTML("beforeend",`<h2>🏅 ของรางวัลความสำเร็จ (${own} / ${ACH.length})</h2>`+ACH.map(a=>{const[v,n]=a[7](s),ok=M.own[a.i];
+  return `<div class="cd${ok?"":" lk"}"><div class="row"><b>${ok?"✅":"🔒"} ${E(a[1])}</b><span class="mu">${Math.min(v,n)} / ${n}</span></div><div class="mu">${a[6]}</div>${ok?"":`<div class="bar" style="margin:6px 0 0"><i style="width:${Math.min(100,v/n*100)}%;background:${RC[4]}"></i></div>`}</div>`}).join(""))};
+const _homeA=home;home=function(){achCheck();_homeA()};
+GD.push(["ach","🏅","ของรางวัลความสำเร็จ",`<p>ของชิ้นพิเศษ 9 ชิ้นซื้อด้วยเหรียญไม่ได้ ต้องทำสำเร็จตามเงื่อนไข เช่น จำได้ 50/200/500/1,000 คำ เรียน A1 ครบ สตรีค 7/30 วัน หรือผ่านหอคอยชั้น 100/400 ดูความคืบหน้าได้ที่แท็บ 🐾 สัตว์ ได้แล้วไปสวมที่ร้านค้า และคนอื่นเห็นในหน้าอันดับด้วย</p>`]);
+
 /* ===== START GAME: ต้องอยู่ท้ายไฟล์เสมอ (หลังประกาศสัตว์/ไอเทม/แพตช์ทั้งหมด) ===== */
 bind();evo();if(!S.rc){S.rc=genRc();save()}document.body.classList.toggle("nofx",S.cfg.fx===false);requestAnimationFrame(loop);home();
 if(!S.ob){if(Object.keys(S.c).length)S.ob=1;else setTimeout(onboard,400)}
