@@ -1822,9 +1822,10 @@ function xtree(t,f,st){
 {const _cs1=costumeShop;costumeShop=function(){if((K.sp||"cat")==="xtree"){app.innerHTML=shTop("ชุดแฟนซี")+`<div class="mu">ต้นคริสต์มาสแต่งตัวเต็มยศอยู่แล้ว ใช้ได้เฉพาะสกินและพื้นหลัง</div>`;return}_cs1()}}
 /* ===== STREAK-PATCH: จำกัดคำทบทวนต่อวัน · กระจายคำค้าง · โล่สตรีค · โบนัสสตรีค · ต้อนรับกลับ =====
    วางบล็อกนี้ "ก่อน" บรรทัด /* ===== BACKLOG-NOW: ทวนคำค้างที่ถูกเลื่อนได้ทันที ===== */
-function dfrLeft(){const T=day(),d=S.dfr||{};
- return Object.keys(d).map(Number).filter(i=>S.c[i]&&S.c[i][1]===d[i]&&S.c[i][1]>T)
-  .sort((a,b)=>(S.c[a][0]-S.c[b][0])||(S.c[a][1]-S.c[b][1]))}
+function dfrLeft(){const T=day(),d=S.dfr||{},srt=(x,y)=>(S.c[x][0]-S.c[y][0])||(S.c[x][1]-S.c[y][1]);
+ const tr=Object.keys(d).map(Number).filter(i=>S.c[i]&&S.c[i][1]===d[i]&&S.c[i][1]>T).sort(srt);
+ if(tr.length)return tr;
+ return Object.keys(S.c).map(Number).filter(i=>S.c[i][1]>T&&S.c[i][1]<=T+3).sort(srt)}
 function dfrGo(n){const T=day(),l=dfrLeft().slice(0,n);if(!l.length)return;
  l.forEach(id=>{S.c[id][1]=T;delete S.dfr[id]});save();
  G={q:shuf(l).map(id=>({id})),tot0:l.length,nwIds:[],ok:0,tot:0,nw:0,xp:0,miss:{},co:0,hd:0};
@@ -1876,7 +1877,7 @@ garden=function(){stCheck();rebalance();_gardenS();
    +`${nx?` · อีก ${nx-s} วันถึงหีบ ${nx} วัน`:""}</div><div class="mu" style="font-size:13px">โล่สตรีคจะถูกใช้อัตโนมัติเมื่อลืมเล่น ได้ฟรีทุกสตรีคครบ 7 วัน</div>`
    +(fz<FZ_MAX?`<button class="ghost" ${M.coins>=FZ_PRICE?"":"disabled"} onclick="buyFz()">🧊 ซื้อโล่ 🪙 ${FZ_PRICE}</button>`:"")+`</div>`;
   {const L=dfrLeft(),n=Math.min(RCAP(),L.length);
- if(L.length)h+=`<div class="cd" style="border-color:var(--ac)"><b>📦 คำค้างที่เลื่อนไปวันถัดไป ${L.length} คำ</b><div class="mu">ระบบกระจายไว้ให้แล้ว วันละไม่เกิน ${RCAP()} คำ แต่ถ้ามีเวลาเล่นต่อ ทวนเลยได้ ไม่ต้องรอ</div><button class="ghost on" onclick="dfrGo(${n})">⚡ ทวนคำค้างตอนนี้ (${n} คำ)</button>${L.length>n?`<button class="ghost" onclick="dfrGo(${L.length})">ทวนทั้งหมด (${L.length})</button>`:""}</div>`}
+ if(L.length)h+=`<div class="cd" style="border-color:var(--ac)"><b>${Object.keys(S.dfr||{}).length?"📦 คำค้างที่เลื่อนไปวันถัดไป":"📦 คำที่จะถึงกำหนดใน 3 วันข้างหน้า"} ${L.length} คำ</b><div class="mu">${Object.keys(S.dfr||{}).length?"ระบบกระจายไว้ให้แล้ว วันละไม่เกิน "+RCAP()+" คำ แต่":""}ถ้ามีเวลาเล่นต่อ ทวนเลยได้ ไม่ต้องรอ</div><button class="ghost on" onclick="dfrGo(${n})">⚡ ทวนคำค้างตอนนี้ (${n} คำ)</button>${L.length>n?`<button class="ghost" onclick="dfrGo(${L.length})">ทวนทั้งหมด (${L.length})</button>`:""}</div>`}
   const c=app.querySelector(".cta");if(c)c.insertAdjacentHTML("afterend",h);
   if(S.cb){const w=app.querySelector(".hero");if(w)w.insertAdjacentHTML("beforebegin",`<div class="cd" style="border-color:var(--ok)"><b>👋 ยินดีต้อนรับกลับ!</b><div class="mu">หายไป ${S.cb.gap} วัน ไม่เป็นไร วันนี้ทบทวนแค่ ${RCAP()} คำพอ จบรอบรับโบนัสต้อนรับกลับ 🪙 40 · ⭐ 40</div></div>`)}}
  if(GT===4){const c=app.querySelector(".cd");if(c)c.insertAdjacentHTML("beforeend",`<div class="row" style="margin-top:8px"><span>คำทบทวนสูงสุดต่อวัน</span><select onchange="S.cfg.rc=+this.value;S.rb=0;save();home()">${[10,20,30,50].map(v=>`<option ${RCAP()===v?"selected":""}>${v}</option>`).join("")}</select></div>`)}};
